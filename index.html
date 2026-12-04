@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韩明利牛逼</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #05050a;
+    color: #fff;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+  #bg { position: fixed; inset: 0; z-index: 0; }
+  .wrap {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 24px;
+  }
+  h1 {
+    font-size: clamp(48px, 16vw, 200px);
+    font-weight: 900;
+    letter-spacing: .06em;
+    line-height: 1.05;
+    background: linear-gradient(100deg, #ff2d55, #ffcc00, #00e5ff, #a855f7, #ff2d55);
+    background-size: 400% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: flow 4s linear infinite;
+    filter: drop-shadow(0 0 28px rgba(255, 45, 85, .55));
+  }
+  @keyframes flow {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 400% 50%; }
+  }
+  .sub {
+    margin-top: 18px;
+    font-size: clamp(13px, 3.6vw, 20px);
+    letter-spacing: .5em;
+    color: rgba(255,255,255,.55);
+    text-indent: .5em;
+  }
+  .btn {
+    margin-top: 44px;
+    padding: 14px 40px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: #fff;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: .25s;
+    font-family: inherit;
+  }
+  .btn:hover { background: rgba(255,255,255,.16); transform: scale(1.04); }
+  .btn:active { transform: scale(.97); }
+  #fx {
+    position: fixed; z-index: 3; pointer-events: none;
+    font-weight: 900; white-space: nowrap;
+    animation: pop 1.6s ease-out forwards;
+  }
+  @keyframes pop {
+    0%   { opacity: 1; transform: scale(.4) rotate(var(--r)); }
+    70%  { opacity: 1; }
+    100% { opacity: 0; transform: scale(2.2) rotate(var(--r)) translateY(-120px); }
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap">
+  <h1>韩明利牛逼</h1>
+  <div class="sub">HAN MING LI NB</div>
+  <button class="btn" id="go">点我</button>
+</div>
+<script>
+const cv = document.getElementById('bg');
+const ctx = cv.getContext('2d');
+let W, H, parts = [];
+function resize() {
+  W = cv.width = innerWidth * devicePixelRatio;
+  H = cv.height = innerHeight * devicePixelRatio;
+  cv.style.width = innerWidth + 'px';
+  cv.style.height = innerHeight + 'px';
+  const n = Math.min(180, Math.floor(innerWidth * innerHeight / 9000));
+  parts = Array.from({ length: n }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: (Math.random() * 1.6 + 0.4) * devicePixelRatio,
+    vx: (Math.random() - 0.5) * 0.28 * devicePixelRatio,
+    vy: (Math.random() - 0.5) * 0.28 * devicePixelRatio,
+    hue: [350, 45, 190, 280][Math.floor(Math.random() * 4)]
+  }));
+}
+addEventListener('resize', resize);
+resize();
+
+function draw() {
+  ctx.fillStyle = 'rgba(5,5,10,.28)';
+  ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, 6.284);
+    ctx.fillStyle = 'hsla(' + p.hue + ',100%,65%,.85)';
+    ctx.shadowBlur = 12 * devicePixelRatio;
+    ctx.shadowColor = 'hsla(' + p.hue + ',100%,65%,.9)';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    for (let j = i + 1; j < parts.length; j++) {
+      const q = parts[j];
+      const dx = p.x - q.x, dy = p.y - q.y;
+      const d2 = dx * dx + dy * dy;
+      const lim = (120 * devicePixelRatio) * (120 * devicePixelRatio);
+      if (d2 < lim) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = 'hsla(' + p.hue + ',100%,70%,' + ((1 - d2 / lim) * .22) + ')';
+        ctx.lineWidth = devicePixelRatio * .6;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+const words = ['韩明利牛逼', 'NB', '牛逼', '🔥', '★', '韩明利', 'YYDS'];
+const colors = ['#ff2d55', '#ffcc00', '#00e5ff', '#a855f7', '#ffffff', '#34d399'];
+document.getElementById('go').addEventListener('click', function (e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+});
+function burst(cx, cy, count) {
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.id = 'fx';
+    el.textContent = words[Math.floor(Math.random() * words.length)];
+    const size = 16 + Math.random() * 34;
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    el.style.fontSize = size + 'px';
+    el.style.color = colors[Math.floor(Math.random() * colors.length)];
+    el.style.textShadow = '0 0 18px currentColor';
+    el.style.setProperty('--r', (Math.random() * 60 - 30).toFixed(1) + 'deg');
+    el.style.transform = 'translate(' + ((Math.random() - .5) * 260) + 'px, 0)';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1700);
+  }
+}
+setInterval(function () {
+  if (document.hidden) return;
+  burst(Math.random() * innerWidth, Math.random() * innerHeight * .85 + 40, 3);
+}, 4200);
+</script>
+</body>
+</html>
